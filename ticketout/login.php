@@ -15,14 +15,12 @@ if (isset($_POST['login'])) {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 
-    // Check empty fields
     if (empty($email) || empty($password)) {
 
         $message = "Please enter email and password.";
 
     } else {
 
-        // Check email in database
         $stmt = $conn->prepare(
             "SELECT * FROM register WHERE email = ?"
         );
@@ -36,13 +34,11 @@ if (isset($_POST['login'])) {
 
             $user = $result->fetch_assoc();
 
-            // Check password
             if (password_verify($password, $user['password'])) {
 
-                // Login successful
                 $_SESSION['email'] = $user['email'];
 
-                // Go to landing page
+        
                 header("Location: landing.php");
                 exit();
 
@@ -80,9 +76,7 @@ if (isset($_POST['login'])) {
             height: 100vh;
             margin: 0;
             font-family: Arial, sans-serif;
-
             background: linear-gradient(135deg, #d9e4ff, #f5d9e4);
-
             display: flex;
             justify-content: center;
             align-items: center;
@@ -91,15 +85,10 @@ if (isset($_POST['login'])) {
         .alll {
             width: 850px;
             height: 520px;
-
             display: flex;
-
             background: white;
-
             border-radius: 20px;
-
             overflow: hidden;
-
             box-shadow: 0 15px 40px rgba(0,0,0,0.20);
         }
 
@@ -117,11 +106,8 @@ if (isset($_POST['login'])) {
         .all {
             width: 50%;
             height: 520px;
-
             background: #ffffff;
-
             padding: 50px 45px;
-
             box-sizing: border-box;
         }
 
@@ -278,20 +264,10 @@ if (isset($_POST['login'])) {
                     </a>
 
                 </div>
+                 <a href="register.php" class="register">Register</a>
 
-                <button
-                    class="submit"
-                    type="submit"
-                    name="login"
-                >
+              <button class="submit" type="submit" name="login">
                     Login
-                </button>
-                <button
-                    class="submit"
-                    type="submit"
-                    name="register"
-                >
-                    Register
                 </button>
             </form>
 

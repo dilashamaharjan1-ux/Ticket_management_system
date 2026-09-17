@@ -3,21 +3,22 @@
 $conn = mysqli_connect("localhost", "root", "", "project");
 
 if (!$conn) {
-    die("Database connection failed");
+    die("Database connection failed: " . mysqli_connect_error());
 }
 
 if (!isset($_GET['id'])) {
-    die("Booking not found");
+    header("Location: booking.php");
+    exit();
 }
 
-$booking_id = $_GET['id'];
+$id = $_GET['id'];
 
-$sql = "SELECT * FROM bookings WHERE id='$booking_id'";
+$sql = "SELECT * FROM bookings WHERE id = '$id'";
 
 $result = mysqli_query($conn, $sql);
 
 if (!$result || mysqli_num_rows($result) == 0) {
-    die("Booking not found");
+    die("Ticket not found.");
 }
 
 $booking = mysqli_fetch_assoc($result);
@@ -25,136 +26,71 @@ $booking = mysqli_fetch_assoc($result);
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Booking Successful</title>
+    <title>Movie Ticket</title>
 
     <style>
 
-        * {
-            box-sizing: border-box;
-        }
-
         body {
-            margin: 0;
-            padding: 0;
-
-            font-family: Arial, sans-serif;
-
-            background: #f2f4f7;
-
+            font-family: Arial;
+            background: #eee;
             display: flex;
             justify-content: center;
             align-items: center;
-
-            min-height: 100vh;
-        }
-
-        .success-box {
-            width: 450px;
-
-            background: white;
-
-            padding: 30px;
-
-            text-align: center;
-
-            border-radius: 20px;
-
-            box-shadow: 0 5px 20px gray;
-        }
-
-        .check {
-            width: 90px;
-            height: 90px;
-
-            background: #4CAF50;
-
-            color: white;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            justify-content: center;
-            align-items: center;
-
-            font-size: 55px;
-
-            margin: auto;
-        }
-
-        h1 {
-            color: #4CAF50;
-
-            margin-top: 20px;
+            height: 100vh;
         }
 
         .ticket {
-            background: #d2ecee;
+            width: 350px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px gray;
+        }
 
-            padding: 20px;
+        h1 {
+            text-align: center;
+            color: #6c4cc4;
+        }
 
-            border-radius: 12px;
+        h2 {
+            text-align: center;
+        }
 
+        .details {
             margin-top: 20px;
+        }
 
-            text-align: left;
-
-            line-height: 2;
+        .details p {
+            font-size: 17px;
+            border-bottom: 1px solid #ddd;
+            padding: 8px;
         }
 
         .total {
-            background: #9780d7;
-
+            background: #4b1f1f;
             color: white;
-
-            padding: 15px;
-
-            border-radius: 10px;
-
+            text-align: center;
+            padding: 12px;
             margin-top: 20px;
-
-            font-size: 24px;
-
+            font-size: 20px;
             font-weight: bold;
+            border-radius: 5px;
         }
 
-        .button {
-            display: inline-block;
-
+        button {
+            width: 100%;
+            padding: 12px;
             margin-top: 15px;
-
-            padding: 12px 25px;
-
             background: #9780d7;
-
             color: white;
-
-            text-decoration: none;
-
-            border-radius: 8px;
-
-            font-size: 16px;
-
             border: none;
-
+            border-radius: 5px;
+            font-size: 16px;
             cursor: pointer;
-        }
-
-        .button:hover {
-            background: #765fc2;
-        }
-
-        .green {
-            background: #4CAF50;
         }
 
     </style>
@@ -163,107 +99,55 @@ $booking = mysqli_fetch_assoc($result);
 
 <body>
 
-<div class="success-box">
+<div class="ticket">
 
-    <div class="check">
-        ✓
-    </div>
+    <h1>MOVIE TICKET</h1>
 
-    <h1>
-        Booking Successful!
-    </h1>
+    <h2>Movie Ticket</h2>
 
-    <p>
-        Your movie ticket has been booked successfully.
-    </p>
+    <div class="details">
 
+        <p>
+            <b>Booking ID:</b>
+            #<?php echo $booking['id']; ?>
+        </p>
 
-    <div class="ticket">
+        <p>
+            <b>Date:</b>
+            <?php echo $booking['booking_date']; ?>
+        </p>
 
-        <b>Booking ID:</b>
-        <?php echo $booking['id']; ?>
+        <p>
+            <b>Show Time:</b>
+            <?php echo $booking['show_time']; ?>
+        </p>
 
-        <br>
+        <p>
+            <b>Tickets:</b>
+            <?php echo $booking['tickets']; ?>
+        </p>
 
-        <b>Date:</b>
-        <?php echo $booking['booking_date']; ?>
+        <p>
+            <b>Seat Type:</b>
+            <?php echo $booking['seat_type']; ?>
+        </p>
 
-        <br>
-
-        <b>Show Time:</b>
-        <?php echo $booking['show_time']; ?>
-
-        <br>
-
-        <b>Number of Tickets:</b>
-        <?php echo $booking['tickets']; ?>
-
-        <br>
-
-        <b>Seat Type:</b>
-        <?php echo $booking['seat_type']; ?>
-
-        <br>
-
-        <b>Price Per Ticket:</b>
-        Rs. <?php echo $booking['price']; ?>
+        <p>
+            <b>Price:</b>
+            Rs. <?php echo $booking['price']; ?>
+        </p>
 
     </div>
-
 
     <div class="total">
 
-        Total Price:
+        Total:
         Rs. <?php echo $booking['total_price']; ?>
 
     </div>
 
-
-    <!-- View Ticket -->
-
-    <a
-        href="admit.php?id=<?php echo $booking['id']; ?>"
-        class="button green">
-
-        View Ticket
-
-    </a>
-
-
-    <!-- Order Food -->
-
-    <a
-        href="menu.php?id=<?php echo $booking['id']; ?>"
-        class="button">
-
-        Order Drinks
-
-    </a>
-
-
-    <!-- New Booking -->
-
-    <br>
-
-    <a
-        href="booking.php"
-        class="button">
-
-        Book Another Ticket
-
-    </a>
-
-
-    <!-- Print -->
-
-    <br>
-
-    <button
-        onclick="window.print()"
-        class="button">
-
-        Print Booking
-
+    <button >
+        Print Ticket
     </button>
 
 </div>

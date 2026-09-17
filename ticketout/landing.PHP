@@ -23,7 +23,7 @@
                 background:#fff;
                 border-radius:20px;
                 box-shadow:0 8px 20px rgba(0,0,0,0.2);
-                
+                padding: 20px;
                 }
             .card:hover{
                 transform:translateY(-10px);
@@ -62,24 +62,35 @@
             } 
             .cards{
                 display: flex;
+                gap:20px;
             } 
             .area{
                 display: flex;
-            }                   
+                gap:20px;
+            }  
+            .home{
+                background-color: rgb(232, 215, 102);
+                padding: 20px;
+            } 
+            .logn{
+                padding: 10px;
+            }
     </style>
 </head>
 <body>
 
 <div class="ticket">
+    <div class="home">
     <div class="logo">
         🎟 Ticket Management System
     </div>
  <nav>
-    <div class="home">
+    <div class="logn">
         <a href="#">Home</a>
-        <a href="#" class="login">Login</a>
+        <a href="register.php" class="login">Login</a>
     </div>
 </nav>
+</div>
 
 
     <h2 class="title">Book Movie Tickets</h2>

@@ -1,4 +1,4 @@
-```php
+
 <?php
 $conn = mysqli_connect("localhost", "root", "", "project");
 
@@ -10,14 +10,13 @@ $message = "";
 
 if (isset($_POST['register'])) {
 
-    // Get form data
+
     $fullname = trim($_POST['fullname']);
     $email = trim($_POST['email']);
     $username = trim($_POST['username']);
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // Check all fields
     if (
         empty($fullname) ||
         empty($email) ||
@@ -28,19 +27,19 @@ if (isset($_POST['register'])) {
         $message = "Please fill in all fields.";
     }
 
-    // Check password
+
     elseif ($password !== $confirm_password) {
         $message = "Passwords do not match.";
     }
 
-    // Check email
+
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Please enter a valid email address.";
     }
 
     else {
 
-        // Check if email already exists
+  
         $checkemail = $conn->prepare(
             "SELECT email FROM register WHERE email = ?"
         );
@@ -55,10 +54,9 @@ if (isset($_POST['register'])) {
 
         } else {
 
-            // Hash password
+
             $hash_pass = password_hash($password, PASSWORD_DEFAULT);
 
-            // Insert user
             $stmt = $conn->prepare(
                 "INSERT INTO register 
                 (email, password, fullname, username) 
@@ -75,7 +73,7 @@ if (isset($_POST['register'])) {
 
             if ($stmt->execute()) {
 
-                // Registration successful
+ 
                 header("Location: login.php");
                 exit();
 
@@ -141,13 +139,10 @@ if (isset($_POST['register'])) {
         input {
             width: 100%;
             padding: 10px;
-
             margin: 7px 0 12px;
-
             border: 1px solid #aaa;
             border-radius: 4px;
-
-            box-sizing: border-box;
+            
         }
 
         button {

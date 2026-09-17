@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 $conn = mysqli_connect("localhost", "root", "", "project");
 
 if (!$conn) {
@@ -7,6 +9,8 @@ if (!$conn) {
 
 $message = "";
 $total_price = 0;
+$drink_total = $_SESSION['drink_total'] ?? 0;
+$grand_total = 0;
 
 if (isset($_POST['book'])) {
 
@@ -15,7 +19,6 @@ if (isset($_POST['book'])) {
     $tickets = $_POST['tickets'];
     $seat_type = $_POST['seat_type'];
 
-    // Seat prices
     if ($seat_type == "Silver") {
         $price = 250;
     } elseif ($seat_type == "Gold") {
@@ -26,18 +29,26 @@ if (isset($_POST['book'])) {
         $price = 0;
     }
 
-    // Calculate total
+
     $total_price = $tickets * $price;
 
-    // Save booking
+   
+    $grand_total = $total_price + $drink_total;
+
     $sql = "INSERT INTO bookings
             (booking_date, show_time, tickets, seat_type, price, total_price)
             VALUES
-            ('$date', '$show_time', '$tickets', '$seat_type', '$price', '$total_price')";
+            ('$date', '$show_time', '$tickets', '$seat_type', '$price', '$grand_total')";
 
     if (mysqli_query($conn, $sql)) {
+
         $message = "Booking Successful!";
+
+       
+        $grand_total = $total_price + $drink_total;
+
     } else {
+
         $message = "Booking Failed: " . mysqli_error($conn);
     }
 }
@@ -47,6 +58,7 @@ if (isset($_POST['book'])) {
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -121,8 +133,20 @@ if (isset($_POST['book'])) {
             border-radius: 8px;
             text-align: center;
             color: #222;
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .grand-total {
+            background: #4b1f1f;
+            color: white;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
         }
 
     </style>
@@ -137,25 +161,17 @@ if (isset($_POST['book'])) {
 
         <h2>Book Movie Tickets</h2>
 
-        <?php if ($message != "") { ?>
-
-            <div class="message">
-                <?php echo $message; ?>
-            </div>
-
-        <?php } ?>
-
-
         <form method="POST">
 
             <div>
+
                 <label>Date</label>
 
                 <input
                     type="date"
                     name="date"
-                    required
-                >
+                    required>
+
             </div>
 
 
@@ -165,7 +181,9 @@ if (isset($_POST['book'])) {
 
                 <select name="show_time" required>
 
-                    <option value="">Select Time</option>
+                    <option value="">
+                        Select Time
+                    </option>
 
                     <option value="10:00 AM">
                         10:00 AM
@@ -236,7 +254,9 @@ if (isset($_POST['book'])) {
                 type="submit"
                 name="book"
                 class="button">
+
                 Book Ticket
+
             </button>
 
         </form>
@@ -246,18 +266,47 @@ if (isset($_POST['book'])) {
 
             <div class="total">
 
-                Total Price:
+                Ticket Total:
                 Rs. <?php echo $total_price; ?>
+
+            </div>
+
+            <div class="total">
+
+                Drinks Total:
+                Rs. <?php echo $drink_total; ?>
+
+            </div>
+
+            <div class="grand-total">
+
+                Grand Total:
+                Rs. <?php echo $grand_total; ?>
 
             </div>
 
         <?php } ?>
 
 
-        <a href="menu.html">
+        <?php if ($message != "") { ?>
+
+            <div class="message">
+
+                <?php echo $message; ?>
+
+            </div>
+
+        <?php } ?>
+
+
+        <a href="menu.php">
+
             <button type="button" class="button">
+
                 Menu
+
             </button>
+
         </a>
 
     </div>

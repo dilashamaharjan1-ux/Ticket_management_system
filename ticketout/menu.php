@@ -1,24 +1,4 @@
-<?php
-// Get show time from booking page
-$show_time = isset($_GET['show_time']) ? $_GET['show_time'] : '19:00';
 
-// Convert show time to today's date and time
-$showDateTime = new DateTime(date('Y-m-d') . ' ' . $show_time);
-
-// Food ordering starts 30 minutes before show
-$startTime = clone $showDateTime;
-$startTime->modify('-30 minutes');
-
-// Food ordering ends 3 hours after show
-$endTime = clone $showDateTime;
-$endTime->modify('+3 hours');
-
-// Current time
-$currentTime = new DateTime();
-
-// Check whether food ordering is allowed
-$canOrder = ($currentTime >= $startTime && $currentTime <= $endTime);
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
