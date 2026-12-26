@@ -1,6 +1,5 @@
 
 <?php
-
 session_start();
 
 $conn = mysqli_connect("localhost", "root", "", "project");
@@ -15,8 +14,8 @@ $movie_id = isset($_GET['movie_id']) ? (int)$_GET['movie_id'] : 0;
 
 if (isset($_POST['login'])) {
 
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
     $movie_id = isset($_POST['movie_id']) ? (int)$_POST['movie_id'] : 0;
 
@@ -28,42 +27,50 @@ if (isset($_POST['login'])) {
 
         if ($email === "admin@gmail.com" && $password === "123456") {
 
+            session_regenerate_id(true);
+
             $_SESSION['admin'] = true;
             $_SESSION['admin_email'] = $email;
             $_SESSION['logged_in'] = true;
 
             header("Location: admit.php");
             exit();
+
         }
 
-        $stmt = $conn->prepare(
-            "SELECT fullname, email, password
-             FROM users
-             WHERE email = ?"
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT fullname, email, password FROM users WHERE email = ?"
         );
 
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
+        if (!$stmt) {
+            die("Database query failed: " . mysqli_error($conn));
+        }
 
-        $result = $stmt->get_result();
+        mysqli_stmt_bind_param($stmt, "s", $email);
 
-        if ($result->num_rows == 1) {
+        mysqli_stmt_execute($stmt);
 
-            $user = $result->fetch_assoc();
+        $result = mysqli_stmt_get_result($stmt);
+
+        if (mysqli_num_rows($result) == 1) {
+
+            $user = mysqli_fetch_assoc($result);
 
             if ($password === $user['password']) {
 
+                session_regenerate_id(true);
+
                 $_SESSION['logged_in'] = true;
                 $_SESSION['admin'] = false;
+
                 $_SESSION['fullname'] = $user['fullname'];
                 $_SESSION['email'] = $user['email'];
                 $_SESSION['username'] = $user['email'];
 
                 if ($movie_id > 0) {
 
-                    header(
-                        "Location: booking.php?movie_id=" . $movie_id
-                    );
+                    header("Location: booking.php?movie_id=" . $movie_id);
 
                 } else {
 
@@ -76,17 +83,18 @@ if (isset($_POST['login'])) {
             } else {
 
                 $message = "Incorrect password.";
+
             }
 
         } else {
 
             $message = "You are not registered. Please register first.";
+
         }
 
-        $stmt->close();
+        mysqli_stmt_close($stmt);
     }
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -94,149 +102,148 @@ if (isset($_POST['login'])) {
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+<title>Ticket Booking Login</title>
 
-    <title>Ticket Booking</title>
+<style>
 
-    <style>
+* {
+    box-sizing: border-box;
+}
 
-        body {
-            height: 100vh;
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #d9e4ff, #f5d9e4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #d9e4ff, #f5d9e4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
-        .alll {
-            width: 850px;
-            height: 520px;
-            display: flex;
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.20);
-        }
+.alll {
+    width: 850px;
+    min-height: 520px;
+    display: flex;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.20);
+}
 
-        .photo {
-            width: 50%;
-            overflow: hidden;
-        }
+.photo {
+    width: 50%;
+    overflow: hidden;
+}
 
-        .photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
-        .all {
-            width: 50%;
-            height: 520px;
-            background: #ffffff;
-            padding: 50px 45px;
-            box-sizing: border-box;
-        }
+.all {
+    width: 50%;
+    padding: 50px 45px;
+    background: white;
+}
 
-        h1 {
-            text-align: center;
-            font-size: 32px;
-            color: #590e2a;
-        }
+h1 {
+    text-align: center;
+    font-size: 32px;
+    color: #590e2a;
+}
 
-        .welcome {
-            text-align: center;
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
+.welcome {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
 
-        .message {
-            color: red;
-            text-align: center;
-            margin-bottom: 15px;
-        }
+.message {
+    color: red;
+    text-align: center;
+    margin-bottom: 15px;
+}
 
-        .input {
-            margin-bottom: 18px;
-        }
+.input {
+    margin-bottom: 18px;
+}
 
-        .input label {
-            display: block;
-            margin-bottom: 7px;
-        }
+.input label {
+    display: block;
+    margin-bottom: 7px;
+}
 
-        .input input {
-            width: 100%;
-            height: 45px;
-            padding: 12px 15px;
-            border: 1px solid #d0d0d0;
-            border-radius: 8px;
-            outline: none;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
+.input input {
+    width: 100%;
+    height: 45px;
+    padding: 12px 15px;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
 
-        .inputpass {
-            display: flex;
-            justify-content: flex-end;
-            padding: 10px 0;
-        }
+.input input:focus {
+    border-color: #7552c8;
+}
 
-        .inputpass a {
-            color: #590e2a;
-            text-decoration: none;
-        }
+.inputpass {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 0;
+}
 
-        .register {
-            color: #590e2a;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 5px;
-        }
+.inputpass a,
+.register {
+    color: #590e2a;
+    text-decoration: none;
+}
 
-        .submit {
-            width: 100%;
-            height: 45px;
-            border: none;
-            border-radius: 8px;
-            background: linear-gradient(90deg, #7d79ed, #590e2a);
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 15px;
-        }
+.register {
+    display: inline-block;
+    margin-top: 5px;
+}
 
-        .submit:hover {
-            transform: translateY(-2px);
-        }
+.submit {
+    width: 100%;
+    height: 45px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #7d79ed, #590e2a);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
 
-        @media(max-width: 700px) {
+.submit:hover {
+    opacity: 0.9;
+}
 
-            .alll {
-                width: 90%;
-                height: auto;
-            }
+@media(max-width: 700px) {
 
-            .photo {
-                display: none;
-            }
+    .alll {
+        width: 90%;
+    }
 
-            .all {
-                width: 100%;
-                height: auto;
-            }
+    .photo {
+        display: none;
+    }
 
-        }
+    .all {
+        width: 100%;
+        padding: 35px 25px;
+    }
 
-    </style>
+}
+
+</style>
 
 </head>
 
@@ -268,21 +275,16 @@ if (isset($_POST['login'])) {
 
         <form method="POST" action="">
 
-            <input
-                type="hidden"
-                name="movie_id"
-                value="<?php echo $movie_id; ?>"
-            >
+            <input type="hidden" name="movie_id"
+                   value="<?php echo $movie_id; ?>">
 
             <div class="input">
 
                 <label>Email</label>
 
-                <input
-                    type="email"
-                    name="email"
-                    required
-                >
+                <input type="email"
+                       name="email"
+                       required>
 
             </div>
 
@@ -290,19 +292,15 @@ if (isset($_POST['login'])) {
 
                 <label>Password</label>
 
-                <input
-                    type="password"
-                    name="password"
-                    required
-                >
+                <input type="password"
+                       name="password"
+                       required>
 
             </div>
 
             <div class="inputpass">
 
-                <a href="#">
-                    Forgot Password?
-                </a>
+                <a href="#">Forgot Password?</a>
 
             </div>
 
@@ -310,11 +308,7 @@ if (isset($_POST['login'])) {
                 Register
             </a>
 
-            <button
-                class="submit"
-                type="submit"
-                name="login"
-            >
+            <button class="submit" type="submit" name="login">
                 Login
             </button>
 
@@ -325,5 +319,4 @@ if (isset($_POST['login'])) {
 </div>
 
 </body>
-
 </html>

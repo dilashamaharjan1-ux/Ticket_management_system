@@ -1,6 +1,5 @@
 
 <?php
-
 session_start();
 
 $conn = mysqli_connect("localhost", "root", "", "project");
@@ -13,20 +12,23 @@ if (isset($_GET['drink_id'])) {
 
     $drink_id = (int)$_GET['drink_id'];
 
-    $drink_query = mysqli_query(
+    $stmt = mysqli_prepare(
         $conn,
-        "SELECT price FROM menu
-         WHERE menu_id = $drink_id
-         AND category = 'Drink'"
+        "SELECT price FROM menu WHERE menu_id = ? AND category = 'Drink'"
     );
 
-    if ($drink_query && mysqli_num_rows($drink_query) > 0) {
+    mysqli_stmt_bind_param($stmt, "i", $drink_id);
+    mysqli_stmt_execute($stmt);
 
-        $drink = mysqli_fetch_assoc($drink_query);
+    $result = mysqli_stmt_get_result($stmt);
+
+    if ($drink = mysqli_fetch_assoc($result)) {
 
         $_SESSION['drink_total'] =
             ($_SESSION['drink_total'] ?? 0) + (float)$drink['price'];
     }
+
+    mysqli_stmt_close($stmt);
 
     header("Location: drink.php");
     exit();
@@ -40,7 +42,6 @@ $drinks = mysqli_query(
 );
 
 $drink_total = $_SESSION['drink_total'] ?? 0;
-
 ?>
 
 <!DOCTYPE html>
@@ -51,7 +52,7 @@ $drink_total = $_SESSION['drink_total'] ?? 0;
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Drinks</title>
+<title>Drinks Menu</title>
 
 <style>
 
@@ -63,148 +64,185 @@ $drink_total = $_SESSION['drink_total'] ?? 0;
 }
 
 body {
-    background: #f7f9fc;
-    color: #333333;
+    background: #f4f3f7;
+    color: #222;
 }
 
+/* HEADER */
+
 .header {
-    background: #ffffff;
-    padding: 20px 30px;
+    background: #171323;
+    color: white;
+    padding: 22px 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 3px solid #b9e6f5;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .header h1 {
     font-size: 28px;
-    color: #6a0dad;
+    letter-spacing: 1px;
 }
 
 .back-button {
-    background: #d9b8f3;
-    color: #4b147a;
-    padding: 10px 20px;
+    background: #7552c8;
+    color: white;
+    padding: 12px 23px;
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: 8px;
     font-weight: bold;
+    transition: 0.3s;
 }
 
 .back-button:hover {
-    background: #b9e6f5;
-    color: #333333;
+    background: #52349e;
+    transform: translateY(-2px);
 }
 
+/* CONTAINER */
+
 .container {
-    padding: 30px;
+    max-width: 1250px;
+    margin: auto;
+    padding: 40px 25px;
 }
 
 .container > h2 {
-    margin-bottom: 25px;
-    font-size: 25px;
-    color: #444444;
+    font-size: 27px;
+    color: #211936;
+    margin-bottom: 30px;
 }
 
+/* CARDS */
+
 .cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 28px;
 }
 
 .card {
-    width: 280px;
-    background: #ffffff;
-    border-radius: 12px;
+    background: white;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
     transition: 0.3s;
-    border-top: 4px solid #d9b8f3;
+    border-bottom: 4px solid #7552c8;
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 18px rgba(106,13,173,0.15);
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(117,82,200,0.2);
 }
 
 .card img {
     width: 100%;
-    height: 300px;
+    height: 240px;
     object-fit: cover;
     display: block;
 }
 
 .card-content {
-    padding: 18px;
+    padding: 22px;
     text-align: center;
 }
 
 .card-content h3 {
-    font-size: 20px;
-    margin-bottom: 10px;
-    color: #444444;
+    font-size: 21px;
+    margin-bottom: 12px;
+    color: #211936;
 }
 
 .price {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: bold;
-    color: #7b3fb5;
+    color: #7552c8;
 }
+
+/* ORDER BUTTON */
 
 .order-button {
     display: block;
-    margin-top: 15px;
-    padding: 10px;
-    background: #b9e6f5;
-    color: #333333;
+    margin-top: 18px;
+    padding: 13px;
+    background: #211936;
+    color: white;
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: 8px;
     font-weight: bold;
+    transition: 0.3s;
 }
 
 .order-button:hover {
-    background: #d9b8f3;
-    color: #4b147a;
+    background: #7552c8;
 }
 
+/* TOTAL */
+
 .total-box {
-    margin-top: 35px;
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
+    margin-top: 45px;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
     text-align: center;
-    border-top: 5px solid #6a0dad;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-top: 5px solid #7552c8;
 }
 
 .total-box h2 {
-    margin-bottom: 10px;
-    color: #6a0dad;
+    margin-bottom: 15px;
+    color: #211936;
 }
 
 .total-price {
-    font-size: 28px;
+    font-size: 32px;
     font-weight: bold;
-    color: #333333;
+    color: #7552c8;
 }
 
+/* EMPTY */
+
 .no-drink {
-    width: 100%;
-    background: #ffffff;
-    padding: 40px;
+    grid-column: 1 / -1;
+    background: white;
+    padding: 50px;
     text-align: center;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    border-top: 5px solid #b9e6f5;
 }
 
 .no-drink h2 {
-    color: #555555;
-    margin-bottom: 10px;
+    color: #211936;
+    margin-bottom: 12px;
 }
 
 .no-drink p {
-    color: #888888;
+    color: #777;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 600px) {
+
+    .header {
+        padding: 18px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .container {
+        padding: 25px 15px;
+    }
+
+    .total-box {
+        padding: 22px;
+    }
+
 }
 
 </style>
@@ -215,7 +253,7 @@ body {
 
 <div class="header">
 
-    <h1>🥤 Drinks</h1>
+    <h1>🥤 Drinks Menu</h1>
 
     <a href="menu.php" class="back-button">
         Back to Menu
@@ -225,7 +263,7 @@ body {
 
 <div class="container">
 
-    <h2>Available Drinks</h2>
+    <h2>Choose Your Favourite Drinks</h2>
 
     <div class="cards">
 
@@ -242,6 +280,12 @@ body {
                             alt="<?php echo htmlspecialchars($row['item_name']); ?>"
                         >
 
+                    <?php } else { ?>
+
+                        <div style="height:240px; display:flex; align-items:center; justify-content:center; background:#eee; font-size:60px;">
+                            🥤
+                        </div>
+
                     <?php } ?>
 
                     <div class="card-content">
@@ -251,14 +295,14 @@ body {
                         </h3>
 
                         <div class="price">
-                            Rs. <?php echo htmlspecialchars($row['price']); ?>
+                            Rs. <?php echo number_format($row['price'], 2); ?>
                         </div>
 
                         <a
                             href="drink.php?drink_id=<?php echo (int)$row['menu_id']; ?>"
                             class="order-button"
                         >
-                            Order
+                            Order Now
                         </a>
 
                     </div>
@@ -273,9 +317,7 @@ body {
 
                 <h2>No Drinks Available</h2>
 
-                <p>
-                    Add drinks from the Admin Dashboard.
-                </p>
+                <p>Add drinks from the Admin Dashboard.</p>
 
             </div>
 
@@ -285,7 +327,7 @@ body {
 
     <div class="total-box">
 
-        <h2>Total Drinks</h2>
+        <h2>Your Drinks Total</h2>
 
         <div class="total-price">
             Rs. <?php echo number_format($drink_total, 2); ?>
